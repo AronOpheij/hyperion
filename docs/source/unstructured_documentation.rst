@@ -74,7 +74,16 @@ Mandatory argument "settings"
 A controller should have a method "initalize" that establishes a connection with a device. This method should NOT be called from __init__
 should not initialize immediately upon creation. The initialize method is called by the instrument.
 
-...
+
+controller template with extra explanatory comments:
+
+.. literalinclude:: ../../hyperion/controller/controller_template.py
+    :language: python
+
+
+
+
+
 
 ----------
 Instrument
