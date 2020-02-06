@@ -65,36 +65,55 @@ Next we use a further separation of layers:
 Detailed description of each class layer (and other concepts)
 =============================================================
 
+----------
 Controller
+----------
+
+Mandatory argument "settings"
+
+A controller should have a method "initalize" that establishes a connection with a device. This method should NOT be called from __init__
+should not initialize immediately upon creation. The initialize method is called by the instrument.
 
 ...
 
-
+----------
 Instrument
+----------
+
+Mandatory argument "settings"
+
+An instrument should "initalize" upon instantiation. This could be done immediately in __init__ but the recommended way is to do it in a separate initialize method and call that from __init__
 
 ...
 
 
+---------------------
 Instrument view / gui
+---------------------
 
 ...
 
-
+--------------------------------------------------------
 graphView / output_view / output_gui / visualization_gui
+--------------------------------------------------------
 
 ...
 
-
+--------------------------
 Experiment and config file
+--------------------------
 
 ...
 
+------------------------
 Measurements and actions
+------------------------
 
 ...
 
-
+---------
 GUI stuff
+---------
 
 ...
 
