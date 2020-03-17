@@ -100,7 +100,20 @@ class ELLx(BaseController):
 					}
 
 	class Info:
-		""" Blank container object to hold stage info parameters. """
+		"""
+		Blank container object to hold stage info parameters.
+		Once populated by ELLx.info() this object will contain the properties:
+		model (str)
+		serial (int)
+		year (int)
+		firmware (str)
+		thread (str)
+		hardware_release (int)
+		pulses_per_unit (int)
+		travel (int)
+		"""
+
+
 		def __init__(self):
 			self.serial = None
 
@@ -167,7 +180,16 @@ class ELLx(BaseController):
 		self._is_initialized = True  # set initialized flag
 
 		if not self.verify_stages():
-			self._settings['stage_addresses'] = self.scan_for_stages()
+			stages = self.scan_for_stages()
+			for ser, addr in stages.items():
+				if ser in self._settings['stages']:
+					self._settings['stages'][ser]['address'] = addr
+				else:
+					self._settings['stages'][ser] = {'address': addr, 'name': 'ELL'+self.stages_info[addr].model}
+			for ser, dic in self._settings['stages'].items():
+				if ser not in stages:
+					self.logger.warning('Stage with serial {} not found'.format(ser))
+					del self._settings['stages'][ser]
 
 	# i1 req_motorinfo
 	# f1 set_fwp_motor
@@ -211,12 +233,18 @@ class ELLx(BaseController):
 
 		:return: bool (True is all stages are correct)
 		"""
-		if 'stage_addresses' not in self._settings:
+		if 'stages' not in self._settings:
 			return False
 		else:
-			stages = self._settings['stage_addresses']
+			stages = self._settings['stages']
 			verified = True
-			for serial, address in stages.items():
+			for serial, dic in stages.items():
+				if 'address' not in dic:
+					return False
+				address = dic['address']
+				if type(address) is not int or address<0 or address>15:
+					self.logger.warning('Address (for serial: {}) should be int in range [0, 15], not: {}'.format(serial, address))
+					return False
 				resp = self.info(address)  # Note that this line also updates self.stages_info dict
 				if resp != serial:
 					verified = False
@@ -273,7 +301,8 @@ class ELLx(BaseController):
 			return None
 		else:
 			info = self.Info()
-			info.model, serial, info.year, FW, HW_rel, info.travel, info.pulses_per_unit = resp
+			info.model, serial, year, FW, HW_rel, info.travel, info.pulses_per_unit = resp
+			info.year = int(year)
 			info.serial = int(serial)
 			info.firmware = FW[0] + '.' + FW[1]
 			if HW_rel & 128:  # get "left-most" bit
@@ -309,7 +338,7 @@ class ELLx(BaseController):
 			if resp and int(resp[0])==new_address:
 				if self.info(new_address):  # this adds the info to the new key
 					del self.stages_info[addr]  # this removes it on the old key
-					self._settings['stage_addresses'][old_serial] = new_address
+					self._settings['stages'][old_serial]['address'] = new_address
 				else:
 					self.logger.error("Unexpected error! I didn't think I need to catch this. The if-statements say something different")
 			else:
@@ -334,8 +363,11 @@ class ELLx(BaseController):
 					addr = min(self.stages_info.keys())
 				else:
 					self.logger.error('No stage connected')
-			elif serial in self._settings['stage_addresses']:
-				addr = self._settings['stage_addresses'][serial]
+			elif serial in self._settings['stages']:
+				if 'address' in self._settings['stages'][serial]:
+					addr = self._settings['stages'][serial]['address']
+				else:
+					self.logger.error('Address not specified in settings for serial: {}'.format(serial))
 			else:
 				self.logger.error('Unknown serial')
 		elif address in self.stages_info.keys():
@@ -799,10 +831,11 @@ class ELLx(BaseController):
 			addrs = []
 			missing = {}
 			for ser in serials:
-				if ser in self._settings['stage_addresses']:
-					addrs.append(self._settings['stage_addresses'][ser])
-				else:
+				addr = self.__get_address(serial=ser)
+				if addr is None:
 					missing.add(ser)
+				else:
+					addrs.append(addr)
 			if missing:
 				self.logger.error('Invalid serial numbers while grouping: {}'.format(missing))
 				return None
@@ -926,8 +959,8 @@ class ELLx(BaseController):
 
 if __name__ == '__main__':
 
-	# An example of non-hyprion
-	e = ELLx('COM5', stage_addresses={11700127:0})
+	# An example of non-hyperion
+	e = ELLx('COM5', stages={11700127:{'address':0}})
 	if not e._is_initialized:
 		e.initialize()
 
