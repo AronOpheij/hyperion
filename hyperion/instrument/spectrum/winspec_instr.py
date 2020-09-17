@@ -234,8 +234,10 @@ class WinspecInstr(BaseInstrument):
         self.controller.exp.StartFocus(self.doc)
 
     def stop_focus(self):
-
-        self.controller.exp.Stop()
+        try:
+            self.controller.exp.Stop()
+        except:
+            print("The focus was already stopped")
 
 
 
