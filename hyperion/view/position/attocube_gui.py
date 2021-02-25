@@ -240,8 +240,8 @@ class Attocube_GUI(BaseGui):
 
                 self.gui.pushButton_up.setEnabled(False)
                 self.gui.pushButton_down.setEnabled(False)
-                self.gui.pushButton_left.setText('closer')
-                self.gui.pushButton_right.setText('away')
+                self.gui.pushButton_left.setText('away')
+                self.gui.pushButton_right.setText('closer')
             else:
                 #Enable the xy groupboxes, disable the z groupboxes,
                 # choose the page_amplXY of the stackedWidget_configure.
@@ -300,7 +300,7 @@ class Attocube_GUI(BaseGui):
                 self.gui.pushButton_left.setEnabled(True)
                 self.gui.pushButton_up.setEnabled(False)
                 self.gui.pushButton_down.setEnabled(False)
-                self.gui.pushButton_right.setText('away')
+                self.gui.pushButton_right.setText('closer')
             else:
                 self.gui.pushButton_left.setEnabled(True)
                 self.gui.pushButton_up.setText('up')
@@ -594,12 +594,12 @@ class Attocube_GUI(BaseGui):
             # than move for 1s continuously, since the stop button doesnt work yet
             if self.direction == 'left':
                 if 'Z' in self.current_axis:
-                    direction_int = 0       # correct direction, corresponds to labels closer and away
+                    direction_int = 1       # correct direction, corresponds to labels closer and away
                 else:
                     direction_int = 1
             elif self.direction == 'right':
                 if 'Z' in self.current_axis:
-                    direction_int = 1       # correct direction, corresponds to labels closer and away
+                    direction_int = 0       # correct direction, corresponds to labels closer and away
                 else:
                     direction_int = 0
             elif self.direction == 'up':
