@@ -16,6 +16,7 @@ from PyQt5.QtCore import *
 from hyperion.instrument.position.anc_instrument import Anc350Instrument
 from hyperion.view.base_guis import BaseGui
 from hyperion.view.general_worker import WorkThread
+from pynput.keyboard import Key, Listener
 
 class Attocube_GUI(BaseGui):
     """
@@ -71,6 +72,9 @@ class Attocube_GUI(BaseGui):
 
         self.stop = self.stop_moving
 
+        self.using_keyboard = False
+
+
         self.initUI()
 
         #This one is to continuously (= every 100ms) show the position of the axes
@@ -120,6 +124,7 @@ class Attocube_GUI(BaseGui):
         | Sets the blue border. Connects the spinboxes to methode set_value.
         | Values are read and remembered in the whole class. Connects the configurate button.
         """
+        self.gui.checkBox_keyboard.clicked.connect(self.use_keyboard)
         self.gui.doubleSpinBox_amplitudeX.setValue(self.settings['amplitudeX'])
         self.gui.doubleSpinBox_frequencyX.setValue(self.settings['frequencyX'])
 
@@ -633,6 +638,54 @@ class Attocube_GUI(BaseGui):
             self.moving_thread.quit()
 
         self.anc350_instrument.stop = False
+
+    def use_keyboard(self):
+        """Allow using the keyboard (arrows) for moving
+        The kind of move determines whether you only move one step, or longer
+        """
+        self.logger.warning('Using the keyboard (de)selected')
+        if self.using_keyboard == False:
+            self.keyboard_move_thread = WorkThread(self.create_keyboard_listener)
+            self.keyboard_move_thread.start()
+            self.using_keyboard = True
+        else:
+            self.using_keyboard = False
+            if self.keyboard_move_thread.isRunning():
+                self.listener_moving.stop()
+
+    def create_keyboard_listener(self):
+        """Creates a listener with a thread that checks whether you have pressed or released a key
+        """
+        with Listener(on_press = self.on_press, on_release = self.on_release) as self.listener_moving:
+            self.listener_moving.join()
+
+    def on_press(self, key):
+        """Determines what happens when you press an arrow key: you move with self.move
+        The selected kind of move determines whether you take a step or move further
+        :param key: arrow keys
+        """
+        if key == Key.left:
+            self.logger.warning('Moving left')
+            self.move('left')
+        elif key == Key.right:
+            self.logger.warning('Moving right')
+            self.move('right')
+        elif key == Key.up:
+            self.logger.warning('Moving up')
+            self.move('up')
+        elif key == Key.up:
+            self.logger.warning('Moving down')
+            self.move('down')
+
+    def on_release(self, key):
+        """Determines what happens when you release a key.
+        When the kind of move selected is step or relative move, nothing happens.
+        If the kind of move is continuous, releasing the key will make the piezos and the moving thread stop.
+        NOT TESTED
+        :param key: arrow keys
+        """
+        if self.current_move == 'continuous':
+            self.stop_moving()
 
 
 if __name__ == '__main__':
