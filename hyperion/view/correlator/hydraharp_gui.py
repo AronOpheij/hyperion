@@ -374,7 +374,7 @@ class Hydraharp_GUI(BaseGui):
             self.calculate_axis()
             self.draw.histogram_plot.plot(self.time_axis, self.histogram, clear=True, pen=pen)
             self.draw.histogram_plot.setLabel('bottom',
-                                              "<span style=\"color:black;font-size:20px\"> Time ({}) </span>".format(
+                                              "<span style=\"color:black;font-size:15px\"> Time ({}) </span>".format(
                                                   self.units))
 
         else:
@@ -387,7 +387,7 @@ class Hydraharp_GUI(BaseGui):
 
             if len(self.histogram) > 0:
                 self.draw.histogram_plot.plot(self.time_axis, self.histogram, clear=True)
-                self.draw.histogram_plot.setLabel('bottom', "<span style=\"color:black;font-size:20px\"> Time ({}) </span>".format(self.units))
+                self.draw.histogram_plot.setLabel('bottom', "<span style=\"color:black;font-size:15px\"> Time ({}) </span>".format(self.units))
 
     def save_histogram(self):
         """| In this method the made histogram gets saved.
@@ -472,7 +472,7 @@ class DrawHistogram(pg.PlotWidget):
 
     def layout_plot(self):
         self.histogram_plot.setBackground('w')
-        self.histogram_plot.setTitle("<span style=\"color:orange;font-size:30px\">Histogram</span>")
+        self.histogram_plot.setTitle("<span style=\"color:orange;font-size:20px\">Histogram</span>")
         #self.histogram_plot.setTitle("Histogram", color=(255,0,0))
         #self.histogram_plot.setLabel('left','Correlated counts','a.u.')
 
@@ -484,8 +484,8 @@ class DrawHistogram(pg.PlotWidget):
         Yaxis.attachToPlotItem(self.histogram_plot.getPlotItem())
         Yaxis.setPen(color = (0,0,0))
 
-        self.histogram_plot.setLabel('left', "<span style=\"color:black;font-size:20px\"> Correlated counts </span>")
-        self.histogram_plot.setLabel('bottom', "<span style=\"color:black;font-size:20px\"> Time </span>")
+        self.histogram_plot.setLabel('left', "<span style=\"color:black;font-size:15px\"> Correlated counts </span>")
+        self.histogram_plot.setLabel('bottom', "<span style=\"color:black;font-size:15px\"> Time </span>")
 
         font = QtGui.QFont()
         font.setPixelSize(20)
