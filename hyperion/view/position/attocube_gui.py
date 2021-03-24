@@ -299,8 +299,15 @@ class Attocube_GUI(BaseGui):
                 self.gui.pushButton_up.setText('move Y')
                 self.gui.pushButton_down.setEnabled(False)
                 self.gui.pushButton_right.setText('move X')
+        elif 'continuous' in self.current_move:
+                self.gui.pushButton_left.setEnabled(False)
+                self.gui.pushButton_up.setEnabled(False)
+                self.gui.pushButton_down.setEnabled(False)
+                self.gui.pushButton_right.setEnabled(False)
         else:
-            #enable the buttons that were disabled in move absolute
+            #enable the buttons that were disabled in move absolute or continuous
+            self.gui.pushButton_right.setEnabled(True)
+            self.gui.pushButton_up.setEnabled(True)
             if 'Z' in self.current_axis:
                 self.gui.pushButton_left.setEnabled(True)
                 self.gui.pushButton_up.setEnabled(False)
@@ -664,6 +671,7 @@ class Attocube_GUI(BaseGui):
         The selected kind of move determines whether you take a step or move further
         :param key: arrow keys
         """
+        #self.timer.stop()
         if key == Key.left:
             self.logger.warning('Moving left')
             self.move('left')
@@ -686,6 +694,8 @@ class Attocube_GUI(BaseGui):
         """
         if self.current_move == 'continuous':
             self.stop_moving()
+            # self.timer.timeout.connect(self.show_position)
+            # self.timer.start(100)
 
 
 if __name__ == '__main__':

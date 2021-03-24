@@ -179,14 +179,14 @@
       <item>
        <widget class="QStackedWidget" name="stackedWidget_actions">
         <property name="currentIndex">
-         <number>1</number>
+         <number>0</number>
         </property>
         <widget class="QWidget" name="page_configure_stepper">
          <layout class="QVBoxLayout" name="verticalLayout">
           <item>
            <widget class="QStackedWidget" name="stackedWidget_configure">
             <property name="currentIndex">
-             <number>0</number>
+             <number>1</number>
             </property>
             <widget class="QWidget" name="page_amplZ">
              <layout class="QGridLayout" name="gridLayout_9">
@@ -588,7 +588,7 @@
           <item row="3" column="0">
            <widget class="QStackedWidget" name="stackedWidget_moveDependent">
             <property name="currentIndex">
-             <number>0</number>
+             <number>1</number>
             </property>
             <widget class="QWidget" name="page_stepZ">
              <layout class="QHBoxLayout" name="horizontalLayout">
