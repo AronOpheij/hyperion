@@ -320,17 +320,22 @@ class Attocube_GUI(BaseGui):
                 self.gui.pushButton_right.setText('right')
 
         if self.current_move == 'move relative':
+            self.timer.timeout.connect(self.show_position)
+            self.timer.start(100)
             #disable the info box (with speed or step size), enable user input posibility
             self.gui.label_sortMove.setText('to relative distance')
             self.gui.stackedWidget_moveDependent.setCurrentWidget(self.gui.page_distance)
 
         elif self.current_move == 'move absolute':
+            self.timer.timeout.connect(self.show_position)
+            self.timer.start(100)
             # disable the info box (with speed or step size), enable user input posibility
             self.gui.label_sortMove.setText('to absolute position')
             self.gui.stackedWidget_moveDependent.setCurrentWidget(self.gui.page_distance)
 
         elif self.current_move == 'continuous':
             #disable the user input possibility, show either the speed of current axes (depends on amplitude)
+            self.timer.stop()
             if 'Z' in self.current_axis:
                 self.gui.label_speed_stepZ.setText('speed Z')
                 self.gui.label_speedsize_stepsizeZ.setText(str(self.anc350_instrument.Speed[1] * ur('nm/s').to('um/s')))
@@ -345,6 +350,8 @@ class Attocube_GUI(BaseGui):
 
         elif self.current_move == 'step':
             # disable the user input possibility, show either the step size on current axes (depends on frequency)
+            self.timer.timeout.connect(self.show_position)
+            self.timer.start(100)
             if 'Z' in self.current_axis:
                 self.gui.label_speed_stepZ.setText('step size Z')
                 self.gui.label_speedsize_stepsizeZ.setText(str(self.anc350_instrument.Stepwidth[1]*ur('nm')))
@@ -671,7 +678,6 @@ class Attocube_GUI(BaseGui):
         The selected kind of move determines whether you take a step or move further
         :param key: arrow keys
         """
-        #self.timer.stop()
         if key == Key.left:
             self.logger.warning('Moving left')
             self.move('left')
@@ -694,8 +700,7 @@ class Attocube_GUI(BaseGui):
         """
         if self.current_move == 'continuous':
             self.stop_moving()
-            # self.timer.timeout.connect(self.show_position)
-            # self.timer.start(100)
+
 
 
 if __name__ == '__main__':
