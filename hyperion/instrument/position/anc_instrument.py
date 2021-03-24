@@ -103,9 +103,9 @@ class Anc350Instrument(BaseInstrument):
         for axis in self.attocube_piezo_dict:
             self.get_position(axis)
 
-    def configure_stepper(self, axis, amplitude, frequency):
+    def configure_stepper(self, axis, amplitude, frequency, amplitudeControl):
         """ - Does the necessary configuration of the Stepper:
-        - the Stepper seem to perform best when put in Amplitude Control mode, nr. 1
+        - the Stepper seem to perform best when put in Amplitude Control mode, nr. 1; you can change that however
         - loads the actor file, files are in controller folder, their names hardcoded in controller init
         - sets the amplitude and frequency
         - the amplitude influences the step width, the frequency influences the speed
@@ -127,8 +127,18 @@ class Anc350Instrument(BaseInstrument):
         self.controller.load(ax)
         self.get_position(axis)
 
-        self.controller.amplitudeControl(ax,1)
-        self.logger.debug('Stepper Amplitude Control put in Amplitude mode')
+        if amplitudeControl == 'Speed':
+            self.controller.amplitudeControl(ax,0)
+            self.logger.debug('Stepper Amplitude Control put in Speed mode')
+        elif amplitudeControl == 'Amplitude':
+            self.controller.amplitudeControl(ax,1)
+            self.logger.debug('Stepper Amplitude Control put in Amplitude mode')
+        elif amplitudeControl == 'Step Width':
+            self.controller.amplitudeControl(ax,2)
+            self.logger.debug('Stepper Amplitude Control put in Step Width mode')
+        else:
+            self.logger.warning('This Amplitude Control value doesnt exist, setting it to Amplitude mode')
+            self.controller.amplitudeControl(ax, 1)
 
         if 0 <= amplitude.m_as('mV') <= self.controller.max_amplitude_mV:
             self.logger.debug('checking if the amplitude is okay')

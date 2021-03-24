@@ -58,7 +58,7 @@ class Attocube_GUI(BaseGui):
         self.distance = 0*ur('um')
 
         self.settings = {'amplitudeX': 30, 'amplitudeY': 40, 'amplitudeZ': 30,
-                                       'frequencyX': 1000, 'frequencyY': 1000, 'frequencyZ': 1000}
+                                       'frequencyX': 1000, 'frequencyY': 1000, 'frequencyZ': 1000,'amplitudeControl':'Amplitude'}
 
         self.temperature = 300
 
@@ -80,7 +80,7 @@ class Attocube_GUI(BaseGui):
         #This one is to continuously (= every 100ms) show the position of the axes
         self.timer = QTimer()
         self.timer.timeout.connect(self.show_position)
-        self.timer.start(100)       #time in ms
+        self.timer.start(1000)       #time in ms
 
         self.moving_thread = WorkThread(self.anc350_instrument.move_to, self.current_axis, self.distance)
 
@@ -142,6 +142,9 @@ class Attocube_GUI(BaseGui):
 
         self.gui.doubleSpinBox_amplitudeY.valueChanged.connect(lambda: self.set_value('Z','amplitude'))
         self.gui.doubleSpinBox_frequencyY.valueChanged.connect(lambda: self.set_value('Z','frequency'))
+
+        self.gui.comboBox_AmplitudeControl.setCurrentText(self.settings['amplitudeControl'])
+        self.gui.comboBox_AmplitudeControl.currentTextChanged.connect(self.get_amplitudeControl)
 
         self.gui.pushButton_configurateStepper.clicked.connect(self.configure_stepper)
 
@@ -210,6 +213,14 @@ class Attocube_GUI(BaseGui):
         self.gui.scan_positionX.setText(str(self.current_positions['XPiezoScanner']))
         self.gui.scan_positionY.setText(str(self.current_positions['YPiezoScanner']))
         self.gui.scan_positionZ.setText(str(self.current_positions['ZPiezoScanner']))
+
+    def get_amplitudeControl(self):
+        """Changes the kind of amplitude control: Amplitude, Step Width or Speed
+        """
+        self.logger.debug(self.gui.comboBox_AmplitudeControl.currentText())
+        self.settings['amplitudeControl'] = self.gui.comboBox_AmplitudeControl.currentText()
+
+        self.gui.stackedWidgetMoving.setEnabled(False)
 
     def get_axis(self):
         """| *Layout stacked widgets plus blue borders*
@@ -287,7 +298,12 @@ class Attocube_GUI(BaseGui):
         self.current_move = self.gui.comboBox_kindOfMove.currentText()
         self.logger.debug('current way of moving: ' + str(self.current_move))
 
-        if 'absolute' in self.current_move:
+        if 'continuous' in self.current_move:
+                self.gui.pushButton_left.setEnabled(False)
+                self.gui.pushButton_up.setEnabled(False)
+                self.gui.pushButton_down.setEnabled(False)
+                self.gui.pushButton_right.setEnabled(False)
+        elif 'absolute' in self.current_move:
             #disable all buttons, except for one or two, to move
             if 'Z' in self.current_axis:
                 self.gui.pushButton_left.setEnabled(False)
@@ -299,11 +315,6 @@ class Attocube_GUI(BaseGui):
                 self.gui.pushButton_up.setText('move Y')
                 self.gui.pushButton_down.setEnabled(False)
                 self.gui.pushButton_right.setText('move X')
-        elif 'continuous' in self.current_move:
-                self.gui.pushButton_left.setEnabled(False)
-                self.gui.pushButton_up.setEnabled(False)
-                self.gui.pushButton_down.setEnabled(False)
-                self.gui.pushButton_right.setEnabled(False)
         else:
             #enable the buttons that were disabled in move absolute or continuous
             self.gui.pushButton_right.setEnabled(True)
@@ -319,21 +330,7 @@ class Attocube_GUI(BaseGui):
                 self.gui.pushButton_down.setEnabled(True)
                 self.gui.pushButton_right.setText('right')
 
-        if self.current_move == 'move relative':
-            self.timer.timeout.connect(self.show_position)
-            self.timer.start(100)
-            #disable the info box (with speed or step size), enable user input posibility
-            self.gui.label_sortMove.setText('to relative distance')
-            self.gui.stackedWidget_moveDependent.setCurrentWidget(self.gui.page_distance)
-
-        elif self.current_move == 'move absolute':
-            self.timer.timeout.connect(self.show_position)
-            self.timer.start(100)
-            # disable the info box (with speed or step size), enable user input posibility
-            self.gui.label_sortMove.setText('to absolute position')
-            self.gui.stackedWidget_moveDependent.setCurrentWidget(self.gui.page_distance)
-
-        elif self.current_move == 'continuous':
+        if self.current_move == 'continuous':
             #disable the user input possibility, show either the speed of current axes (depends on amplitude)
             self.timer.stop()
             if 'Z' in self.current_axis:
@@ -347,21 +344,35 @@ class Attocube_GUI(BaseGui):
                 self.gui.label_speedsize_stepsizeX.setText(str(self.anc350_instrument.Speed[0]*ur('nm/s').to('um/s')))
                 self.gui.label_speedsize_stepsizeY.setText(str(self.anc350_instrument.Speed[2] * ur('nm/s').to('um/s')))
                 self.gui.stackedWidget_moveDependent.setCurrentWidget(self.gui.page_stepXY)
-
-        elif self.current_move == 'step':
-            # disable the user input possibility, show either the step size on current axes (depends on frequency)
+        else:
             self.timer.timeout.connect(self.show_position)
-            self.timer.start(100)
-            if 'Z' in self.current_axis:
-                self.gui.label_speed_stepZ.setText('step size Z')
-                self.gui.label_speedsize_stepsizeZ.setText(str(self.anc350_instrument.Stepwidth[1]*ur('nm')))
-                self.gui.stackedWidget_moveDependent.setCurrentWidget(self.gui.page_stepZ)
-            else:
-                self.gui.label_speed_stepX.setText('step size X')
-                self.gui.label_speed_stepY.setText('step size Y')
-                self.gui.label_speedsize_stepsizeX.setText(str(self.anc350_instrument.Stepwidth[0] * ur('nm')))
-                self.gui.label_speedsize_stepsizeY.setText(str(self.anc350_instrument.Stepwidth[2] * ur('nm')))
-                self.gui.stackedWidget_moveDependent.setCurrentWidget(self.gui.page_stepXY)
+            self.timer.start(1000)
+            if self.current_move == 'move relative':
+                #disable the info box (with speed or step size), enable user input posibility
+                self.gui.label_sortMove.setText('to relative distance')
+                self.gui.stackedWidget_moveDependent.setCurrentWidget(self.gui.page_distance)
+
+            elif self.current_move == 'move absolute':
+                self.timer.timeout.connect(self.show_position)
+                self.timer.start(1000)
+                # disable the info box (with speed or step size), enable user input posibility
+                self.gui.label_sortMove.setText('to absolute position')
+                self.gui.stackedWidget_moveDependent.setCurrentWidget(self.gui.page_distance)
+
+            elif self.current_move == 'step':
+                # disable the user input possibility, show either the step size on current axes (depends on frequency)
+                self.timer.timeout.connect(self.show_position)
+                self.timer.start(1000)
+                if 'Z' in self.current_axis:
+                    self.gui.label_speed_stepZ.setText('step size Z')
+                    self.gui.label_speedsize_stepsizeZ.setText(str(self.anc350_instrument.Stepwidth[1]*ur('nm')))
+                    self.gui.stackedWidget_moveDependent.setCurrentWidget(self.gui.page_stepZ)
+                else:
+                    self.gui.label_speed_stepX.setText('step size X')
+                    self.gui.label_speed_stepY.setText('step size Y')
+                    self.gui.label_speedsize_stepsizeX.setText(str(self.anc350_instrument.Stepwidth[0] * ur('nm')))
+                    self.gui.label_speedsize_stepsizeY.setText(str(self.anc350_instrument.Stepwidth[2] * ur('nm')))
+                    self.gui.stackedWidget_moveDependent.setCurrentWidget(self.gui.page_stepXY)
 
     def set_temperature(self):
         """Set the temperature and change the scanner piezo voltage limits accordingly.
@@ -410,6 +421,8 @@ class Attocube_GUI(BaseGui):
         self.logger.debug(self.settings)
         self.logger.debug('axis changed: ' + str(local_axis_name))
         self.logger.debug('value put: ' + str(self.settings[local_axis_name]))
+
+        self.gui.stackedWidgetMoving.setEnabled(False)
 
     def set_scanner_position(self, axis):
         """To make it possible to use both V and mV for the scanner.
@@ -514,10 +527,10 @@ class Attocube_GUI(BaseGui):
         """
         self.logger.info('configurating stepper')
         if 'Z' in self.current_axis:
-            self.anc350_instrument.configure_stepper('ZPiezoStepper', self.settings['amplitudeZ'] * ur('V'), self.settings['frequencyZ'] * ur('Hz'))
+            self.anc350_instrument.configure_stepper('ZPiezoStepper', self.settings['amplitudeZ'] * ur('V'), self.settings['frequencyZ'] * ur('Hz'),self.settings['amplitudeControl'])
         else:
-            self.anc350_instrument.configure_stepper('XPiezoStepper', self.settings['amplitudeX'] * ur('V'), self.settings['frequencyX'] * ur('Hz'))
-            self.anc350_instrument.configure_stepper('YPiezoStepper', self.settings['amplitudeY'] * ur('V'), self.settings['frequencyY'] * ur('Hz'))
+            self.anc350_instrument.configure_stepper('XPiezoStepper', self.settings['amplitudeX'] * ur('V'), self.settings['frequencyX'] * ur('Hz'),self.settings['amplitudeControl'])
+            self.anc350_instrument.configure_stepper('YPiezoStepper', self.settings['amplitudeY'] * ur('V'), self.settings['frequencyY'] * ur('Hz'),self.settings['amplitudeControl'])
 
         self.gui.groupBox_actions.setObjectName("Colored_actions")
         self.gui.groupBox_actions.setStyleSheet("QGroupBox#Colored_actions {border: 1px solid blue; border-radius: 9px;}")
@@ -679,16 +692,16 @@ class Attocube_GUI(BaseGui):
         :param key: arrow keys
         """
         if key == Key.left:
-            self.logger.warning('Moving left')
+            self.logger.debug('Moving left')
             self.move('left')
         elif key == Key.right:
-            self.logger.warning('Moving right')
+            self.logger.debug('Moving right')
             self.move('right')
         elif key == Key.up:
-            self.logger.warning('Moving up')
+            self.logger.debug('Moving up')
             self.move('up')
-        elif key == Key.up:
-            self.logger.warning('Moving down')
+        elif key == Key.down:
+            self.logger.debug('Moving down')
             self.move('down')
 
     def on_release(self, key):

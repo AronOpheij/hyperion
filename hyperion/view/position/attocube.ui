@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>518</width>
-    <height>369</height>
+    <height>378</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -175,15 +175,15 @@
      <property name="title">
       <string/>
      </property>
-     <layout class="QVBoxLayout" name="verticalLayout_3">
-      <item>
+     <layout class="QGridLayout" name="gridLayout_11">
+      <item row="0" column="0">
        <widget class="QStackedWidget" name="stackedWidget_actions">
         <property name="currentIndex">
          <number>0</number>
         </property>
         <widget class="QWidget" name="page_configure_stepper">
-         <layout class="QVBoxLayout" name="verticalLayout">
-          <item>
+         <layout class="QGridLayout" name="gridLayout_12">
+          <item row="0" column="0" colspan="2">
            <widget class="QStackedWidget" name="stackedWidget_configure">
             <property name="currentIndex">
              <number>1</number>
@@ -300,7 +300,26 @@
             </widget>
            </widget>
           </item>
-          <item>
+          <item row="1" column="0">
+           <widget class="QComboBox" name="comboBox_AmplitudeControl">
+            <item>
+             <property name="text">
+              <string>Amplitude</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>Step Width</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>Speed</string>
+             </property>
+            </item>
+           </widget>
+          </item>
+          <item row="1" column="1">
            <widget class="QPushButton" name="pushButton_configurateStepper">
             <property name="text">
              <string>configure Stepper</string>
@@ -314,7 +333,7 @@
           <item>
            <widget class="QStackedWidget" name="stackedWidget_voltScanner">
             <property name="currentIndex">
-             <number>0</number>
+             <number>1</number>
             </property>
             <widget class="QWidget" name="page_scannerZ">
              <layout class="QGridLayout" name="gridLayout_7">
