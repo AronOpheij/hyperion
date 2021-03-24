@@ -670,7 +670,7 @@ class Attocube_GUI(BaseGui):
         """Allow using the keyboard (arrows) for moving
         The kind of move determines whether you only move one step, or longer
         """
-        self.logger.warning('Using the keyboard (de)selected')
+        self.logger.debug('Using the keyboard (de)selected')
         if self.using_keyboard == False:
             self.keyboard_move_thread = WorkThread(self.create_keyboard_listener)
             self.keyboard_move_thread.start()
